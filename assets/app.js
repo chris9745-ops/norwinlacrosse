@@ -164,10 +164,107 @@ function mealCell(g) {
   return box;
 }
 
+/* ---------------- icons (simple line icons drawn in code) ---------------- */
+const ICONS = {
+  schedule: "M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",
+  roster: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 5.5a3 3 0 0 1 0 5.5 M18 14c2 .8 3 3 3 6",
+  meals: "M7 3v8 M5 3v4a2 2 0 0 0 4 0V3 M7 11v10 M17 3c-2 0-3 2.5-3 6v3h3v9",
+  sponsors: "M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v6 M12 7.5v.5",
+  cal: "M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M9 15l2 2 4-4",
+};
+function icon(name) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "ico");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", ICONS[name] || ICONS.info);
+  svg.append(path);
+  return svg;
+}
+
+/** Upcoming games and dated team events, merged and in order. */
+function comingUp(limit) {
+  const items = [];
+  for (const g of realGames()) {
+    if (!upcoming(g) || g.status === "cancelled") continue;
+    items.push({ date: g.date, title: (g.home ? "vs " : "at ") + (g.opponent || "TBD"), kind: "Game" + (g.sample ? " (sample)" : ""),
+      meta: [!g.time || isTBD(g.time) ? "Time TBD" : g.time, g.site && !isTBD(g.site) ? g.site : ""].filter(Boolean).join(" \u00b7 "), href: "schedule.html" });
+  }
+  for (const d of C.dates) {
+    if (!isISODate(d.date)) continue;
+    const end = d.endDate && d.endDate > d.date ? d.endDate : d.date;
+    if (end < TODAY) continue;
+    items.push({ date: d.date < TODAY ? TODAY : d.date, title: d.title, kind: "",
+      meta: [d.time, d.place].filter(Boolean).join(" \u00b7 "), href: "#sec-dates", range: d.endDate && d.endDate > d.date ? d : null });
+  }
+  items.sort((a, b) => a.date.localeCompare(b.date));
+  return items.slice(0, limit);
+}
+function dateChip(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const f = (o) => dt.toLocaleDateString("en-US", Object.assign({ timeZone: "UTC" }, o));
+  return h("span", { class: "chip", "aria-hidden": "true" }, h("small", {}, f({ weekday: "short" })), h("b", {}, String(d)), h("small", {}, f({ month: "short" })));
+}
+
+/* The welcoming top band on the home page. Wording comes from the Home
+   page's settings (Pages, sections & wording) and "Other wording". */
+function hero(page) {
+  const photo = C.site.teamPhoto ? imageSrc(C.site.teamPhoto) : "";
+  const card = h("aside", { class: "hero-card", "aria-label": T("heroCardTitle") }, h("h2", {}, T("heroCardTitle")));
+  const items = comingUp(4);
+  if (!items.length) card.append(h("p", { class: "hero-empty" }, T("heroCardEmpty")));
+  const ul = h("ul");
+  for (const it of items) {
+    ul.append(h("li", {}, h("a", { href: it.href }, dateChip(it.date),
+      h("span", { class: "what" }, h("b", {}, it.title), it.kind ? h("em", {}, it.kind) : null, it.meta ? h("span", {}, it.meta) : null))));
+  }
+  if (items.length) card.append(ul);
+  const btns = h("div", { class: "btnrow" });
+  if (pageShown("schedule")) btns.append(h("a", { class: "btn gold", href: "schedule.html" }, pageLabel("schedule")));
+  btns.append(h("a", { class: "btn onnavy", href: webcalUrl() }, T("heroButton")));
+  const band = h("section", { class: "hero" + (photo ? " withphoto" : ""), id: "hero" },
+    h("div", { class: "wrap hero-inner" },
+      h("div", { class: "hero-copy" },
+        C.site.logo ? h("img", { class: "hero-logo", src: imageSrc(C.site.logo), alt: C.site.teamName + " logo" }) : null,
+        page.eyebrow ? h("p", { class: "eyebrow" }, fill(page.eyebrow, C)) : null,
+        h("h1", {}, fill(page.title, C)),
+        page.lede ? h("p", { class: "lede" }, fill(page.lede, C)) : null,
+        btns),
+      card));
+  if (photo) band.style.setProperty("--hero-photo", 'url("' + photo.replace(/["\\]/g, "") + '")');
+  return band;
+}
+
 /* ---------------- section renderers ---------------- */
+const QUICK_TEXT = { schedule: "quickSchedule", roster: "quickRoster", meals: "quickMeals", sponsors: "quickSponsors", info: "quickInfo" };
 const R = {};
 
+R.quick = (s) => {
+  const tiles = C.pages.filter((p) => p.show && p.id !== "home").map((p) =>
+    h("a", { class: "qtile", href: p.id + ".html" }, icon(p.id), h("span", {}, h("b", {}, p.label), T(QUICK_TEXT[p.id]) ? h("small", {}, T(QUICK_TEXT[p.id])) : null)));
+  if (!tiles.length) return null;
+  return h("section", { class: "sec quick", id: "sec-quick" }, s.title ? h("h2", {}, s.title) : null, h("div", { class: "qgrid" }, tiles));
+};
+
+R.events = (s) => {
+  const items = C.dates.filter((d) => isISODate(d.date) && (d.endDate && d.endDate > d.date ? d.endDate : d.date) >= TODAY)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (!items.length) return sec(s, empty(T("eventsEmpty")));
+  const ul = h("ul", { class: "evlist" });
+  for (const d of items) {
+    const range = isISODate(d.endDate) && d.endDate > d.date ? "Through " + formatDateLong(d.endDate) : "";
+    ul.append(h("li", {}, dateChip(d.date), h("span", { class: "what" }, h("b", {}, d.title),
+      h("span", {}, [d.time, d.place, range].filter(Boolean).join(" \u00b7 ")),
+      d.detail ? h("span", { class: "det" }, d.detail) : null)));
+  }
+  return sec(s, ul);
+};
+
 R.photo = (s) => {
+  // On the home page the photo already fills the welcome band.
+  if (PAGE === "home") return null;
   if (!C.site.teamPhoto) return null;
   return h("figure", { class: "teamphoto", id: "sec-photo" },
     h("img", { src: imageSrc(C.site.teamPhoto), alt: C.site.teamPhotoAlt || C.site.teamPhotoCaption || C.site.teamName + " team photo" }),
@@ -397,8 +494,11 @@ function render() {
   main.replaceChildren();
   if (PREVIEW) main.append(h("div", { class: "notice preview" }, "Preview mode: the site's database couldn't be reached, so you're seeing the built-in starting content. This is normal when opening the files directly on a computer."));
   if (!page.show) { main.append(pageHead(page), empty(T("pageHidden"))); return; }
-  main.append(pageHead(page));
-  if (page.id === "home") { const b = banner(); if (b) main.append(b); }
+  const oldHero = document.getElementById("hero"); if (oldHero) oldHero.remove();
+  if (page.id === "home") {
+    main.before(hero(page));
+    const b = banner(); if (b) main.append(b);
+  } else main.append(pageHead(page));
   for (const s of C.sections[page.id] || []) {
     if (!s.show || !R[s.id]) continue;
     const node = R[s.id](s);

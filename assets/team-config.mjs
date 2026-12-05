@@ -100,6 +100,7 @@ export const DEFAULTS = {
   // reorder and hide them. The section types are fixed in code.
   sections: {
     home: [
+      d("quick", { title: "", show: true }),
       d("photo", { title: "Team photo", show: true }),
       d("stats", { title: "At a glance", show: true }),
       d("next", { title: "Next up", show: true }),
@@ -109,6 +110,7 @@ export const DEFAULTS = {
     ],
     schedule: [
       d("games", { title: "Games", show: true }),
+      d("events", { title: "Practices & team events", show: true }),
       d("calendar", { title: "Add the schedule to your calendar", show: true }),
     ],
     roster: [ d("players", { title: "Players", show: true }) ],
@@ -130,6 +132,15 @@ export const DEFAULTS = {
 
   // Small pieces of wording that appear in fixed places.
   text: {
+    heroCardTitle: "Coming up",
+    heroCardEmpty: "Dates will be posted here soon.",
+    heroButton: "Subscribe to the calendar",
+    quickSchedule: "Games, times and directions",
+    quickRoster: "Meet the team",
+    quickMeals: "Sign up to bring a team meal",
+    quickSponsors: "Support the team",
+    quickInfo: "Contacts and how we communicate",
+    eventsEmpty: "No practices or team events are posted right now.",
     statGames: "Games this season",
     statMeals: "Meals still needed",
     statHome: "Home games",

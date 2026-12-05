@@ -511,12 +511,16 @@ PANE_RENDER.site = () => [
 ];
 
 const TEXT_LABELS = {
+  heroCardTitle: "Home welcome box: \u201cComing up\u201d heading", heroCardEmpty: "Home welcome box: when nothing is coming up",
+  heroButton: "Home welcome box: calendar button", quickSchedule: "Home shortcut: Schedule", quickRoster: "Home shortcut: Roster",
+  quickMeals: "Home shortcut: Team meals", quickSponsors: "Home shortcut: Sponsors", quickInfo: "Home shortcut: Team info",
+  eventsEmpty: "Schedule: practices & events when empty",
   statGames: "Home stat tile: games", statMeals: "Home stat tile: meals needed", statHome: "Home stat tile: home games",
   nextEmpty: "Home “Next up” when there are no games", datesEmpty: "Dates to circle: when empty", announcementsEmpty: "Announcements: when empty",
   scheduleEmpty: "Schedule: when empty", scheduleNotFinal: "Schedule: “not final” banner", rosterEmpty: "Roster: when empty", rosterNote: "Roster: note under table",
   mealsEmpty: "Team meals: when no games need a meal", mealsHow: "Team meals: how it works", sponsorsEmpty: "Sponsors: when the list is empty", pageHidden: "Shown on a hidden page",
 };
-const SECTION_NAMES = { photo: "Team photo", stats: "Stat tiles", next: "Next games", dates: "Dates to circle", announcements: "Announcements", videos: "Videos",
+const SECTION_NAMES = { quick: "Shortcut tiles", events: "Practices & team events (from Dates to circle)", photo: "Team photo", stats: "Stat tiles", next: "Next games", dates: "Dates to circle", announcements: "Announcements", videos: "Videos",
   games: "Game list", calendar: "Calendar subscribe box", players: "Player list", how: "How it works", signup: "Sign-up list",
   sponsorText: "Fundraising text & form", tiers: "Sponsorship levels", sponsorList: "Sponsor logos", blocks: "Info cards", contacts: "Contacts", links: "Quick links" };
 

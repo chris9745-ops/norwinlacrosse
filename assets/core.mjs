@@ -331,8 +331,8 @@ const S = {
 
 const PAGE_IDS = ["home", "schedule", "roster", "meals", "sponsors", "info"];
 export const SECTION_IDS = {
-  home: ["photo", "stats", "next", "dates", "announcements", "videos"],
-  schedule: ["games", "calendar"],
+  home: ["quick", "photo", "stats", "next", "dates", "announcements", "videos"],
+  schedule: ["games", "events", "calendar"],
   roster: ["players"],
   meals: ["how", "signup"],
   sponsors: ["sponsorText", "tiers", "sponsorList"],
@@ -458,7 +458,15 @@ export function sanitizeContent(raw, defaults, team) {
     const s2 = new Set();
     c.sections[pid] = (c.sections[pid] || []).filter((s) => allowed.includes(s.id) && !s2.has(s.id) && s2.add(s.id));
     const ds = (defaults && defaults.sections && defaults.sections[pid]) || [];
-    for (const sec of ds) if (!s2.has(sec.id)) c.sections[pid].push(Object.assign({}, sec));
+    // A section added in a code update is placed where the defaults put it
+    // (after the section that comes before it), not tacked on the end.
+    ds.forEach((sec, i) => {
+      if (s2.has(sec.id)) return;
+      const prev = ds.slice(0, i).reverse().find((x) => s2.has(x.id));
+      const at = prev ? c.sections[pid].findIndex((x) => x.id === prev.id) + 1 : 0;
+      c.sections[pid].splice(at, 0, Object.assign({}, sec));
+      s2.add(sec.id);
+    });
   }
   // wording: fill gaps from defaults so a missing key never shows blank
   if (defaults && defaults.text) for (const k of Object.keys(defaults.text)) if (!(k in c.text)) c.text[k] = defaults.text[k];

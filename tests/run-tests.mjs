@@ -86,6 +86,15 @@ await test("sanitizeContent strips markup, bad links, unknown and sensitive fiel
   assert.ok(!("parentPhone" in c.text));
   assert.ok(!JSON.stringify(c).match(/412-555|peanuts|a@b\.com/));
 });
+await test("sections added in a code update slot into place in older saved content", () => {
+  const old = JSON.parse(JSON.stringify(DEFAULTS));
+  old.sections.schedule = [{ id: "games", title: "Games", show: true }, { id: "calendar", title: "Cal", show: true }];
+  old.sections.home = old.sections.home.filter((x) => x.id !== "quick");
+  const c = core.sanitizeContent(old, DEFAULTS, TEAM);
+  assert.deepEqual(c.sections.schedule.map((x) => x.id), ["games", "events", "calendar"]);
+  assert.equal(c.sections.home[0].id, "quick");
+  assert.equal(c.text.heroCardTitle, "Coming up", "new wording keys filled in");
+});
 await test("player names reduce to first name + last initial", () => {
   assert.equal(core.formatPlayerName("Mary Kate O'Neil", "firstInitial"), "Mary Kate O.");
   assert.equal(core.formatPlayerName("Smith, Emma", "firstInitial"), "Emma S.");
@@ -99,7 +108,7 @@ await test("pages/sections are always complete; home can't be hidden", () => {
   const c = core.sanitizeContent(d, DEFAULTS, TEAM);
   assert.equal(c.pages.find((p) => p.id === "home").show, true);
   assert.equal(c.pages.find((p) => p.id === "roster").show, false);
-  assert.equal(c.sections.home[0].title, "Mark your calendar");
+  assert.equal(c.sections.home.find((x) => x.id === "dates").title, "Mark your calendar");
   assert.ok(!c.sections.home.some((s) => s.id === "bogus"));
   assert.equal(c.sections.home.length, core.SECTION_IDS.home.length);
 });
