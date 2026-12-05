@@ -1,0 +1,13 @@
+{
+  "name": "norwin-girls-lacrosse-boosters",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Norwin Girls Lacrosse Boosters site: schedule, roster, team meals, sponsors. Run entirely from the admin panel.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  },
+  "scripts": {
+    "test": "node tests/run-tests.mjs"
+  }
+}
